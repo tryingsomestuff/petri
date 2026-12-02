@@ -17,7 +17,7 @@ A higher-resolution video (4000 nodes, 8 colonies) is available as an MP4: [medi
    - `none` (default): on contact, only that front is blocked. Colonies keep growing elsewhere until every node is taken, which gives a geodesic Voronoi partition.
    - `global`: everything stops at the first contact.
    - `colony`: the two colonies that touch stop, and the others keep growing.
-5. **Animation** – Each colony has its own colour. Each triangle is split into three dual cells, one per vertex, so colonies fill the area smoothly. Black lines show the borders between colonies, stars mark the seeds and, in `global`/`colony` mode, circles mark the contact points.
+5. **Animation** – Each colony has its own colour, and both nodes and their dual cells are shaded by age: a node is light when it is captured and darkens as the animation goes on, so the growth front is always the lightest part and the area around the seed the darkest. Each triangle is split into three dual cells, one per vertex, so colonies fill the area smoothly. Black lines show the borders between colonies, stars mark the seeds and, in `global`/`colony` mode, circles mark the contact points.
 
 ## Requirements
 

@@ -123,13 +123,19 @@ def animate(pts, tri, edges, seeds, owner, dist, order, contacts, frames, interv
     k = len(seeds)
     cmap = plt.get_cmap("tab10" if k <= 10 else "tab20" if k <= 20 else "hsv", max(k, 1))
     colors = np.array([cmap(i % cmap.N) for i in range(k)])
+    # teinte selon l'âge du nœud : clair au moment de sa capture, puis de plus en plus foncé
+    base = colors[np.maximum(owner, 0), :3]
+    light = base + (1.0 - base) * 0.5
+    dark = base * 0.55
+    grey = np.array([0.8, 0.8, 0.8, 1.0])
     t_end = order[-1][0] if order else 0.0
     times = np.linspace(0, t_end, frames)
 
     fig, ax = plt.subplots(figsize=(8, 8))
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.add_collection(LineCollection(pts[edges], colors="0.85", linewidths=0.4, zorder=1))
+    # arêtes au-dessus des cellules, en noir translucide pour rester visibles sur fond clair comme foncé
+    ax.add_collection(LineCollection(pts[edges], colors=[(0, 0, 0, 0.3)], linewidths=0.5, zorder=2.5))
     # cellules duales : chaque triangle est découpé en 3 quadrilatères (sommet, milieu, centre, milieu),
     # chacun prenant la couleur de son sommet -> frontières lisses entre colonies
     P = pts[tri]                                   # (T, 3, 2)
@@ -168,18 +174,17 @@ def animate(pts, tri, edges, seeds, owner, dist, order, contacts, frames, interv
         ax.add_patch(plt.Circle((0, 0), 1, fill=False, color="k", lw=1, zorder=4))
     title = ax.set_title("")
 
-    grey = np.array([0.8, 0.8, 0.8, 1.0])
-
     def update(i):
         t = times[i]
         taken = dist <= t
-        node_c = np.tile(grey, (len(pts), 1))
-        node_c[taken] = colors[owner[taken]]
-        sc.set_facecolors(node_c)
+        age = np.clip((t - dist) / t, 0.0, 1.0) if t > 0 else np.zeros(len(pts))
+        node_colors = np.tile(grey, (len(pts), 1))
+        node_colors[taken, :3] = light[taken] + age[taken, None] * (dark[taken] - light[taken])
+        sc.set_facecolors(node_colors)
         fc = np.zeros((len(quads), 4))
         full = dist[q_node] <= t
-        fc[full] = colors[owner[q_node[full]]]
-        fc[full, 3] = 0.6
+        fc[full] = node_colors[q_node[full]]
+        fc[full, 3] = 0.85
         polys.set_facecolors(fc)
         ec = np.zeros((len(segs), 4))
         ec[f_dist <= t, 3] = 1.0
