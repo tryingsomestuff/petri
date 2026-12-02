@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 *.gif
 *.mp4
+!media/*.gif
+!media/*.mp4

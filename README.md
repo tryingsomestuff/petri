@@ -2,6 +2,12 @@
 
 Animated simulation of N Dijkstra searches growing simultaneously on a triangular mesh, like bacterial colonies in a Petri dish.
 
+| Disk – 6 colonies | Square – 10 colonies |
+|:---:|:---:|
+| ![Disk, 6 colonies](media/petri_disk.gif) | ![Square, 10 colonies](media/petri_square.gif) |
+
+A higher-resolution video (4000 nodes, 8 colonies) is available as an MP4: [media/petri_disk.mp4](media/petri_disk.mp4).
+
 ## How it works
 
 1. **Mesh** – A square (`[-1,1]²`) or a unit disk is filled with roughly `--nodes` evenly spread points: a jittered grid for the square, a Fibonacci spiral for the disk, plus points on the boundary. The points are triangulated with Delaunay. Each edge weight is its Euclidean length.
